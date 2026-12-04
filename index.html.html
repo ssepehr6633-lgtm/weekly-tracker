@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sepehr · Editable Weekly Progress & Command Center</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --card: #fcfbf8;
+    --border: #e3e0d6;
+    --header-bg: #184239;
+    --header-text: #f7f6f2;
+    --text: #1f2421;
+    --muted: #686d68;
+    --oet: #244b9a;
+    --thesis: #9a2468;
+    --chinese: #8f4e14;
+    --health: #1e6b43;
+    --rel: #5e3899;
+    --jobs: #0e7490;
+    --bar-bg: #e7e5dc;
+    --btn-bg: #eef0ea;
+    --btn-border: #c8cdc1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px 28px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .banner {
+    background: var(--header-bg);
+    color: var(--header-text);
+    padding: 16px 22px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .banner h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: 22px;
+    margin: 0;
+  }
+  .banner .subtitle {
+    font-size: 12.5px;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .nav-tab.active {
+    background: #fcfbf8;
+    color: var(--header-bg);
+    font-weight: 600;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  select, button, input[type="text"], input[type="number"], input[type="date"], textarea {
+    font-family: inherit;
+    font-size: 12.5px;
+    border: 1px solid var(--btn-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    padding: 5px 9px;
+  }
+  button {
+    background: var(--btn-bg);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: #e2e6dc; }
+  button.primary {
+    background: var(--header-bg);
+    color: #fff;
+    border-color: var(--header-bg);
+  }
+  button.primary:hover { background: #12332c; }
+  button.edit-active {
+    background: #b45309;
+    color: #fff;
+    border-color: #92400e;
+    font-weight: 600;
+  }
+  .status-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 400;
+    margin: 0;
+  }
+  .overall-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--bar-bg);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+    margin-bottom: 10px;
+  }
+  .pillar-label {
+    font-weight: 600;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+  }
+  .pillar-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  details.weight-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  details.weight-note summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .section-heading {
+    font-weight: 700;
+    font-size: 14.5px;
+    margin: 16px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .category-box {
+    background: #f9f8f4;
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cat-oet { border-left-color: var(--oet); }
+  .cat-thesis { border-left-color: var(--thesis); }
+  .cat-chinese { border-left-color: var(--chinese); }
+  .cat-health { border-left-color: var(--health); }
+  .cat-rel { border-left-color: var(--rel); }
+  .cat-jobs { border-left-color: var(--jobs); }
+  .cat-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sub-group {
+    background: #fff;
+    border: 1px solid #e7e5dc;
+    border-radius: 7px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .sub-group:last-child { margin-bottom: 0; }
+  .sub-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .sub-header-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sub-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    background: #f3f2ec;
+    padding: 1px 6px;
+    border-radius: 99px;
+  }
+  .sub-badge.extra {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .sub-badge.done {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .video-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .video-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f8f7f2;
+    border: 1px solid #e3e0d6;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .video-chip.checked {
+    background: #eef6f2;
+    border-color: #b7d7c8;
+    color: var(--muted);
+  }
+  .task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #fcfbf8;
+    border: 1px solid #ece9df;
+    border-radius: 6px;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+  }
+  .task-item:last-child { margin-bottom: 0; }
+  .task-main {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+  }
+  .task-text {
+    font-size: 12.5px;
+    cursor: pointer;
+    word-break: break-word;
+  }
+  .task-text.done {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  [contenteditable="true"] {
+    background: #fffbeb !important;
+    border: 1px dashed #d97706 !important;
+    border-radius: 4px;
+    padding: 1px 5px;
+    text-decoration: none !important;
+    color: var(--text) !important;
+    outline: none;
+    cursor: text !important;
+  }
+  .banner [contenteditable="true"] {
+    background: rgba(255, 251, 235, 0.95) !important;
+    color: #1f2421 !important;
+  }
+  .edit-controls {
+    display: none;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  body.edit-mode .edit-controls {
+    display: inline-flex;
+  }
+  body.edit-mode .add-task-row,
+  body.edit-mode .add-group-row {
+    display: flex;
+  }
+  .add-task-row, .add-group-row {
+    display: none;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .add-task-row input, .add-group-row input {
+    flex: 1;
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .mini-btn {
+    padding: 2px 6px;
+    font-size: 11px;
+    border-radius: 4px;
+    line-height: 1.25;
+  }
+  .mini-btn.danger:hover {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+  }
+  input[type="checkbox"] {
+    accent-color: #1d5fd6;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .score-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .score-inline input {
+    width: 52px;
+    padding: 2px 6px;
+    text-align: center;
+  }
+  .anki-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin: 10px 0 8px;
+  }
+  .anki-day {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+  .anki-day input {
+    width: 50px;
+    padding: 4px 6px;
+    text-align: center;
+  }
+  .entry-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 12px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+  }
+  .pill-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #e6f4f7;
+    color: #0e7490;
+    font-weight: 600;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .chart-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 10px;
+  }
+  .chart-card {
+    background: #fff;
+    border: 1px solid #e7e5dc;
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .chart-title {
+    font-weight: 600;
+    font-size: 12.5px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 130px;
+    padding: 18px 8px 4px;
+    border-bottom: 1px solid #dcd9ce;
+    position: relative;
+  }
+  .target-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1.5px dashed #1e6b43;
+    pointer-events: none;
+  }
+  .target-label {
+    position: absolute;
+    right: 4px;
+    top: -15px;
+    font-size: 10px;
+    color: #1e6b43;
+    font-weight: 600;
+    background: rgba(255,255,255,0.85);
+    padding: 0 3px;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    min-width: 34px;
+  }
+  .bar-val {
+    font-size: 10.5px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .bar-rect {
+    width: 100%;
+    max-width: 34px;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.3s ease;
+  }
+  .bar-lbl {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  table.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  table.clean-table th, table.clean-table td {
+    border: 1px solid #e7e5dc;
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.clean-table th {
+    background: #f3f2ec;
+    font-weight: 600;
+  }
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+  .del-btn {
+    background: none;
+    border: none;
+    color: #999;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .del-btn:hover { color: #c0392b; background: none; }
+  @media (max-width: 780px) {
+    .two-col, .chart-wrap { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div>
+    <h1 id="bannerTitle" data-global-text="bannerTitle">Weekly Progress &amp; Command Center</h1>
+    <div class="subtitle" id="bannerSubtitle" data-global-text="bannerSubtitle">Sepehr · OET Medicine, Master's Thesis, Chinese Teaching &amp; Australia RMO/JMO Jobs</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="tracker">Weekly Checklist &amp; Graphs</button>
+    <button class="nav-tab" data-tab="jobs">Australia Job Pipeline</button>
+    <button class="nav-tab" data-tab="roadmap">Decision Gates &amp; Blueprint</button>
+  </div>
+</div>
+
+<div class="toolbar">
+  <label for="weekSelect"><strong>Week ending:</strong></label>
+  <select id="weekSelect">
+    <option value="2026-12-06">6 Dec 2026 (W1 · R1–3 · Baseline)</option>
+    <option value="2026-12-13">13 Dec 2026 (W2 · R4–7, R20–21 · Feasibility)</option>
+    <option value="2026-12-20">20 Dec 2026 (W3 · R8–11 + L1 · Dictionary)</option>
+    <option value="2026-12-27">27 Dec 2026 (W4 · R12–14 + L2 · Proposal v1)</option>
+    <option value="2027-01-03">3 Jan 2027 (W5 · R15–17 + L3 · Intensive)</option>
+    <option value="2027-01-10">10 Jan 2027 (W6 · R18–19 + L4–5 · Booking Gate)</option>
+    <option value="2027-01-17">17 Jan 2027 (W7 · L6–9 · Rehearsal 1)</option>
+    <option value="2027-01-24">24 Jan 2027 (W8 · L10–11 · Final Go/No-Go)</option>
+    <option value="2027-01-31">31 Jan 2027 (W9 · Targeted Replay &amp; Taper)</option>
+    <option value="2027-02-05">5 Feb 2027 (W10 · Pre-CNY Target Exam)</option>
+  </select>
+  <button id="toggleEditBtn" type="button">✎ Edit Mode: OFF</button>
+  <button id="copyPrevWeekBtn" type="button">Copy From Previous Week</button>
+  <button id="downloadBtn" class="primary" type="button">Download Updated Copy</button>
+  <button id="resetWeekBtn" type="button">Uncheck All (This Week)</button>
+</div>
+<div class="status-note" id="saveStatus">Each week is completely independent and auto-saved in this browser.</div>
+
+<script type="application/json" id="snapshot">null</script>
+
+<!-- TAB 1: WEEKLY CHECKLIST & RECORDING GRAPHS -->
+<div id="tab-tracker" class="tab-section active">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title" id="checklistHeading" data-week-text="checklistHeading">Checklist · 6 Dec 2026</h2>
+      <span class="pill-tag" id="phaseTag" data-week-text="phaseTag">December Tutorial Phase · 15h OET / 10h Research</span>
+    </div>
+    <div class="overall-row">
+      <span id="overallPct">0.0% weekly progress</span>
+      <span style="font-size:12px; color:var(--muted); font-weight:400;" id="overallCount">Weighted score across active pillars</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="overallBar" style="width:0%; background:#184239;"></div>
+    </div>
+
+    <div class="pillars-grid">
+      <div>
+        <div class="pillar-label" style="color:var(--oet);" id="plabel-oet" data-week-pillar="oet">Study · OET practice</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-oet" style="width:0%; background:var(--oet);"></div></div>
+        <div class="pillar-sub" id="sub-oet">0.0% done · 100.0% left</div>
+      </div>
+      <div>
+        <div class="pillar-label" style="color:var(--thesis);" id="plabel-thesis" data-week-pillar="thesis">Medicine · thesis</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-thesis" style="width:0%; background:var(--thesis);"></div></div>
+        <div class="pillar-sub" id="sub-thesis">0.0% done · 100.0% left</div>
+      </div>
+      <div>
+        <div class="pillar-label" style="color:var(--chinese);" id="plabel-chinese" data-week-pillar="chinese">Teaching · Chinese</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-chinese" style="width:0%; background:var(--chinese);"></div></div>
+        <div class="pillar-sub" id="sub-chinese">0.0% done · 100.0% left</div>
+      </div>
+      <div>
+        <div class="pillar-label" style="color:var(--jobs);" id="plabel-jobs" data-week-pillar="jobs">Australia · job hunting</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-jobs" style="width:0%; background:var(--jobs);"></div></div>
+        <div class="pillar-sub" id="sub-jobs">0.0% done · 100.0% left</div>
+      </div>
+      <div>
+        <div class="pillar-label" style="color:var(--health);" id="plabel-health" data-week-pillar="health">Health · gym</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-health" style="width:0%; background:var(--health);"></div></div>
+        <div class="pillar-sub" id="sub-health">0.0% done · 100.0% left</div>
+      </div>
+      <div>
+        <div class="pillar-label" style="color:var(--rel);" id="plabel-rel" data-week-pillar="rel">Relationships &amp; personal</div>
+        <div class="progress-track"><div class="progress-fill" id="bar-rel" style="width:0%; background:var(--rel);"></div></div>
+        <div class="pillar-sub" id="sub-rel">0.0% done · 100.0% left</div>
+      </div>
+    </div>
+
+    <details class="weight-note">
+      <summary>How progress is counted</summary>
+      <div>Weekly weights: OET practice &amp; tutorials 43%, Thesis 19%, Chinese teaching 18%, Australia job hunting 5%, Health &amp; gym 8%, Relationships &amp; personal time 7%. Each checked step earns an equal share of its subgroup. Subgroups marked <strong>extra</strong> carry half weight (0.5×) within their pillar. Each week saves independently.</div>
+    </details>
+
+    <div class="section-heading">
+      <span id="secHead-oet" data-week-text="secOet">OET Medicine</span>
+    </div>
+    <div class="card-grid">
+      <!-- Writing -->
+      <div class="category-box cat-oet">
+        <div class="cat-title" style="color:var(--oet);">
+          <span id="catTitle-writing" data-week-cat-title="writing">Writing · 5h/wk protected</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-letter="true">+ Letter</button></span>
+        </div>
+        <div id="cat-writing"></div>
+      </div>
+
+      <!-- Reading -->
+      <div class="category-box cat-oet">
+        <div class="cat-title" style="color:var(--oet);">
+          <span id="catTitle-reading" data-week-cat-title="reading">Reading</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="reading">+ Subgroup</button></span>
+        </div>
+        <div id="cat-reading"></div>
+      </div>
+
+      <!-- Listening -->
+      <div class="category-box cat-oet">
+        <div class="cat-title" style="color:var(--oet);">
+          <span id="catTitle-listening" data-week-cat-title="listening">Listening</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="listening">+ Subgroup</button></span>
+        </div>
+        <div id="cat-listening"></div>
+      </div>
+
+      <!-- Speaking & Readiness -->
+      <div class="category-box cat-oet">
+        <div class="cat-title" style="color:var(--oet);">
+          <span id="catTitle-speaking" data-week-cat-title="speaking">Speaking &amp; Readiness</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="speaking">+ Subgroup</button></span>
+        </div>
+        <div id="cat-speaking"></div>
+      </div>
+    </div>
+
+    <!-- Australia Job Hunting Dedicated Section -->
+    <div class="section-heading">
+      <span id="secHead-jobs" data-week-text="secJobs">Australia Medical Job Hunting</span>
+      <span class="pill-tag" id="secTag-jobs" data-week-text="secJobsTag">45 min/wk cap · Tue 16:00</span>
+    </div>
+    <div class="card-grid">
+      <div class="category-box cat-jobs">
+        <div class="cat-title" style="color:var(--jobs);">
+          <span id="catTitle-jobs" data-week-cat-title="jobs">Weekly RMO / JMO Hunt &amp; Credentials</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="jobs">+ Subgroup</button></span>
+        </div>
+        <div id="cat-jobs"></div>
+      </div>
+    </div>
+
+    <!-- Thesis, Chinese, Gym, Relationships -->
+    <div class="card-grid">
+      <div class="category-box cat-thesis">
+        <div class="cat-title" style="color:var(--thesis);">
+          <span id="catTitle-thesis" data-week-cat-title="thesis">Thesis &amp; Clinical Research</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="thesis">+ Subgroup</button></span>
+        </div>
+        <div id="cat-thesis"></div>
+      </div>
+
+      <div class="category-box cat-chinese">
+        <div class="cat-title" style="color:var(--chinese);">
+          <span id="catTitle-chinese" data-week-cat-title="chinese">Chinese Teaching</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="chinese">+ Subgroup</button></span>
+        </div>
+        <div id="cat-chinese"></div>
+      </div>
+
+      <div class="category-box cat-health">
+        <div class="cat-title" style="color:var(--health);">
+          <span id="catTitle-health" data-week-cat-title="health">Health &amp; Gym</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="health">+ Subgroup</button></span>
+        </div>
+        <div id="cat-health"></div>
+      </div>
+
+      <div class="category-box cat-rel">
+        <div class="cat-title" style="color:var(--rel);">
+          <span id="catTitle-rel" data-week-cat-title="rel">Relationships &amp; Personal Time</span>
+          <span class="edit-controls"><button type="button" class="mini-btn" data-add-subgroup="rel">+ Subgroup</button></span>
+        </div>
+        <div id="cat-rel"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anki Panel (Per-Week) -->
+  <div class="panel">
+    <h2 class="panel-title" id="ankiPanelTitle" data-week-text="ankiTitle">Anki · daily new words (This Week)</h2>
+    <div class="status-note" style="margin-bottom:4px;" id="ankiSubNote" data-week-text="ankiNote">20 min/day · 0 = reviews only. Saved independently for each week.</div>
+    <div class="anki-row">
+      <span class="anki-day">Mon <input type="number" min="0" data-anki="mon" /></span>
+      <span class="anki-day">Tue <input type="number" min="0" data-anki="tue" /></span>
+      <span class="anki-day">Wed <input type="number" min="0" data-anki="wed" /></span>
+      <span class="anki-day">Thu <input type="number" min="0" data-anki="thu" /></span>
+      <span class="anki-day">Fri <input type="number" min="0" data-anki="fri" /></span>
+      <span class="anki-day">Sat <input type="number" min="0" data-anki="sat" /></span>
+      <span class="anki-day">Sun <input type="number" min="0" data-anki="sun" /></span>
+    </div>
+    <div class="status-note" id="ankiSummary">0 days logged this week · 0 / 900 words introduced through this week.</div>
+  </div>
+
+  <!-- Full-Test Scores & Recording Graphs Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title" id="scoresPanelTitle" data-global-text="scoresPanelTitle">OET Full-Test Scores &amp; Recording Graphs</h2>
+      <span class="status-note" style="margin:0;" id="scoresTargetNote" data-global-text="scoresTargetNote">Target line = 34/42 (Grade B sitting threshold)</span>
+    </div>
+    <div class="entry-row">
+      <input type="date" id="scoreDate" value="2026-12-04" />
+      <select id="scoreSkill">
+        <option value="Reading">Reading</option>
+        <option value="Listening">Listening</option>
+      </select>
+      <input type="number" id="scoreVal" min="0" max="42" placeholder="0–42" style="width:66px;" />
+      <span>/ 42</span>
+      <input type="text" id="scoreNote" placeholder="Breakdown & note (e.g., Strict 15m A: 16/20, C: 12/16)" style="width:270px;" />
+      <button type="button" class="primary" id="addScoreBtn">Add Attempt</button>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-card">
+        <div class="chart-title"><span>Reading Score Trend (/42)</span><span id="readingLatest" style="color:var(--oet);">Latest: 32/42</span></div>
+        <div class="bar-chart" id="readingChart"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title"><span>Listening Score Trend (/42)</span><span id="listeningLatest" style="color:var(--health);">Latest: 36/42</span></div>
+        <div class="bar-chart" id="listeningChart"></div>
+      </div>
+    </div>
+
+    <table class="clean-table" id="scoresTable">
+      <thead>
+        <tr>
+          <th style="width:105px;">Date</th>
+          <th style="width:95px;">Subtest</th>
+          <th style="width:90px;">Score</th>
+          <th>Breakdown &amp; Error Notes</th>
+          <th style="width:45px;"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Notes Panel (Per-Week) -->
+  <div class="panel">
+    <h2 class="panel-title" id="notesPanelTitle" data-week-text="notesTitle">Notes and Evidence (This Week Only)</h2>
+    <div class="status-note" id="notesSubNote" data-week-text="notesNote">Section scores, teacher grade, Speaking feedback, research decision, Australia job action, or video timestamps for this week.</div>
+    <textarea id="notesBox" placeholder="Write notes for this selected week..."></textarea>
+  </div>
+</div>
+
+<!-- TAB 2: AUSTRALIA JOB PIPELINE -->
+<div id="tab-jobs" class="tab-section">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title" id="jobsPipelineTitle" data-global-text="jobsPipelineTitle">Australia Medical Job Hunting Pipeline (RMO / JMO)</h2>
+      <span class="pill-tag" id="jobsProfileBadge" data-global-text="jobsProfileBadge">Profile: MBBS · AMC MCQ 290 · AHA BLS/ACLS · XJTU IM/ED Trainee</span>
+    </div>
+    <div class="status-note" id="jobsRuleNote" data-global-text="jobsRuleNote">Rule: Cap weekly search at 45 minutes (Tuesday 16:00). Always end with 1 concrete action (apply, follow up, or disqualify).</div>
+    <div class="entry-row">
+      <input type="text" id="jobRole" placeholder="Role & Health Service" style="width:230px;" />
+      <input type="text" id="jobState" placeholder="State (NSW/VIC/QLD/WA/SA)" style="width:140px;" />
+      <input type="date" id="jobDeadline" />
+      <select id="jobStage">
+        <option value="To Review">To Review</option>
+        <option value="Researching">Researching</option>
+        <option value="Preparing Docs">Preparing Docs</option>
+        <option value="Applied">Applied</option>
+        <option value="Interview">Interview</option>
+        <option value="Closed / Unsuitable">Closed / Unsuitable</option>
+      </select>
+      <input type="text" id="jobNextAction" placeholder="Next concrete action" style="width:240px;" />
+      <button type="button" class="primary" id="addJobBtn">Add Opportunity</button>
+    </div>
+    <table class="clean-table" id="jobsTable">
+      <thead>
+        <tr>
+          <th>Opportunity / Health Service</th>
+          <th style="width:90px;">State</th>
+          <th style="width:105px;">Deadline</th>
+          <th style="width:140px;">Stage</th>
+          <th>Next Action</th>
+          <th style="width:45px;"></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 3: DECISION GATES & BLUEPRINT -->
+<div id="tab-roadmap" class="tab-section">
+  <div class="panel">
+    <h2 class="panel-title" id="roadmapTitle" data-global-text="roadmapTitle">Critical Decision Gates &amp; Weekly Video / Research Schedule</h2>
+    <table class="clean-table">
+      <thead>
+        <tr>
+          <th style="width:105px;">Week Ending</th>
+          <th style="width:155px;">Tutorial Videos</th>
+          <th>Research &amp; OET Milestone</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>6 Dec 2026</strong></td><td>Reading 1–3</td><td>DIALY-MRA &amp; Malik et al · Ask supervisor about cohort feasibility &amp; deadline · Strict 15m Part A &amp; Speaking baseline · Booking check.</td></tr>
+        <tr><td><strong>13 Dec 2026</strong></td><td>Reading 4–7, 20–21</td><td>ACHIEVE &amp; ALCHEMIST · Lock supervisor feasibility decision · Draft inclusion, exclusion, index date &amp; primary outcome.</td></tr>
+        <tr><td><strong>20 Dec 2026</strong></td><td>Reading 8–11 + Listening 1</td><td>SPin-D, FINEARTS-HF &amp; target trial emulation paper · Draft variable dictionary · Test extraction form on 3 fictional cases.</td></tr>
+        <tr><td><strong>27 Dec 2026</strong></td><td>Reading 12–14 + Listening 2</td><td>Draft methods &amp; limitations · Send complete Proposal v1 to supervisor · Request trainer mocks.</td></tr>
+        <tr><td><strong>3 Jan 2027</strong></td><td>Reading 15–17 + Listening 3</td><td>Revise proposal &amp; extraction sheet by 31 Dec · Log unresolved supervisor decisions · Start intensive 16h/wk OET schedule.</td></tr>
+        <tr><td><strong>10 Jan 2027</strong></td><td>Reading 18–19 + Listening 4–5</td><td>Provisional OET Booking Gate (book early Feb if criteria met) · Close 1 supervisor comment · Check flagged Jan Australian job.</td></tr>
+        <tr><td><strong>17 Jan 2027</strong></td><td>Listening 6–9</td><td>1st Linked Rehearsal (Listening–Reading–Writing) · Revise 1 methods section &amp; check missing-data rules.</td></tr>
+        <tr><td><strong>24 Jan 2027</strong></td><td>Listening 10–11 + carryover</td><td>2nd Linked Rehearsal &amp; Final Sitting Go/No-Go Gate · Pilot 5 eligible records (if authorised) or 5 fictional edge cases.</td></tr>
+        <tr><td><strong>31 Jan 2027</strong></td><td>Targeted replay only</td><td>Final full mock early in week · Close 1 essential research issue · Begin pre-exam taper &amp; sleep protection.</td></tr>
+        <tr><td><strong>5 Feb 2027</strong></td><td>Optional familiar warm-up</td><td>Target Pre-CNY OET Medicine sitting · Light warm-up only · Address any time-sensitive supervisor or job deadline.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="section-heading">Weekly Time Allocation Blueprint</h3>
+    <table class="clean-table">
+      <thead>
+        <tr>
+          <th>Pillar</th>
+          <th>December (Tutorial Phase)</th>
+          <th>January (Intensive Phase)</th>
+          <th>Core Rule</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1. OET Medicine</strong></td><td>15.0 hrs / wk</td><td>16.0 hrs / wk</td><td>Writing = 5h/wk. Jan split: Reading 6h · Writing 5h · Listening 3h · Speaking 2h.</td></tr>
+        <tr><td><strong>2. Medical Research</strong></td><td>10.0 hrs / wk</td><td>5.0 hrs / wk</td><td>Highest priority alongside OET in December; drops to 5h maintenance after Proposal v1.</td></tr>
+        <tr><td><strong>3. Clinical Hospital</strong></td><td>6.0 hrs / wk</td><td>6.5 hrs / wk</td><td>1 morning/wk (4h clinical + 2h commute). If 2 mornings required, trigger reduced OET week (11–12h).</td></tr>
+        <tr><td><strong>4. Chinese Teaching</strong></td><td>5.0 hrs / wk</td><td>5.0 hrs / wk</td><td>Saturday &amp; Sunday morning blocks only.</td></tr>
+        <tr><td><strong>5. Australia Job Hunting</strong></td><td>0.75 hrs / wk</td><td>0.75 hrs / wk</td><td>Tuesday 16:00 (45 min cap). End with 1 concrete logged action.</td></tr>
+        <tr><td><strong>6. Health &amp; Gym</strong></td><td>5.5 hrs / wk</td><td>5.5 hrs / wk</td><td>2 sessions/wk (2h 45m door-to-door).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function() {
+  const snap = JSON.parse(document.getElementById("snapshot").textContent);
+  const STORAGE_KEY = "sepehr_master_command_center_" + (snap?.id || "v2");
+  const weekSelect = document.getElementById("weekSelect");
+  const saveStatus = document.getElementById("saveStatus");
+  const toggleEditBtn = document.getElementById("toggleEditBtn");
+
+  let editMode = false;
+
+  const weekIds = [
+    "2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27", "2027-01-03",
+    "2027-01-10", "2027-01-17", "2027-01-24", "2027-01-31", "2027-02-05"
+  ];
+  const weekShortDates = ["6 Dec", "13 Dec", "20 Dec", "27 Dec", "3 Jan", "10 Jan", "17 Jan", "24 Jan", "31 Jan", "5 Feb"];
+
+  const readingVideos = [[1,2,3], [4,5,6,7,20,21], [8,9,10,11], [12,13,14], [15,16,17], [18,19], [], [], [], []];
+  const listeningVideos = [[], [], [1], [2], [3], [4,5], [6,7,8,9], [10,11], [], []];
+
+  const researchSchedule = [
+    [["DIALY-MRA", "2023 - Malik et al"], ["Draft the dialysis population and HF definition", "Ask supervisor about cohort feasibility and proposal deadline"]],
+    [["ACHIEVE", "ALCHEMIST"], ["Compare eligibility across three papers", "Draft inclusion, exclusion, index date and primary outcome"]],
+    [["SPin-D", "FINEARTS-HF", "Target trial emulation methods paper"], ["Summarise which findings apply to dialysis patients", "Draft variable dictionary", "Test extraction form on three fictional cases"]],
+    [[], ["Draft methods and limitations", "Send proposal v1 to supervisor"]],
+    [[], ["Revise proposal and extraction sheet by 31 Dec (working target)", "Log unresolved supervisor decisions"]],
+    [[], ["Resolve one supervisor comment", "Document data-access approval status"]],
+    [[], ["Revise one methods section", "Check missing-data rules on fictional cases"]],
+    [[], ["Pilot five eligible records (if authorised) or test five fictional cases", "Record aggregate missingness and revise extraction sheet"]],
+    [[], ["Resolve one feasibility or data-quality issue"]],
+    [[], ["Address any time-sensitive supervisor request"]]
+  ];
+
+  const ausJobsSchedule = [
+    [
+      { name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+        { text: "Scan NSW, VIC, QLD, WA & SA health portals (10 min)", done: false },
+        { text: "Complete 1 concrete action: apply, follow up, or tailor CV (20 min)", done: false },
+        { text: "Log role, deadline & decision in Pipeline tab (15 min)", done: false }
+      ]},
+      { name: "Standard Pathway & CV setup", extra: true, items: [
+        { text: "Update Australian CV (AMC MCQ 290, XJTU IM/ED RMO, AHA BLS/ACLS)", done: false },
+        { text: "Confirm 2 clinical referees & supervisor details", done: false }
+      ]}
+    ],
+    [{ name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+      { text: "Check NSW Health & PMCV 2027 RMO/JMO campaign dates", done: false },
+      { text: "Complete 1 concrete action & log outcome", done: false }
+    ]}],
+    [{ name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+      { text: "Shortlist 3 target General Medicine / ED RMO1 hospitals", done: false },
+      { text: "Prepare selection criteria & clinical audit summary", done: false }
+    ]}],
+    [{ name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+      { text: "Verify AHPRA / EPIC primary source verification checklist", done: false },
+      { text: "Complete 1 concrete action & log outcome", done: false }
+    ]}],
+    [{ name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+      { text: "New Year portal sweep & referee check-in", done: false },
+      { text: "Complete 1 concrete action & log outcome", done: false }
+    ]}],
+    [{ name: "Weekly 45-min RMO/JMO hunt · Jan opportunity", extra: false, items: [
+      { text: "Check flagged January Australian job opportunity & verify live deadline", done: false },
+      { text: "Submit application or log decision", done: false }
+    ]}],
+    [{ name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+      { text: "Follow up pending enquiries & check new RMO vacancies", done: false },
+      { text: "Complete 1 concrete action & log outcome", done: false }
+    ]}],
+    [{ name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+      { text: "Review hospital expressions of interest & update tracker", done: false },
+      { text: "Complete 1 concrete action & log outcome", done: false }
+    ]}],
+    [{ name: "Weekly 45-min RMO/JMO hunt", extra: false, items: [
+      { text: "Light 30-min portal check (taper week — protect OET)", done: false },
+      { text: "Log any urgent deadline only", done: false }
+    ]}],
+    [{ name: "Exam week maintenance", extra: false, items: [
+      { text: "Time-sensitive Australian job deadline only", done: false }
+    ]}]
+  ];
+
+  const letterSteps = [
+    "Fresh letter · 45 min",
+    "Self-correct with GPT · 40–50 min",
+    "Submit to teacher",
+    "Review teacher assessment · 60–90 min",
+    "Practise corrections · 30–60 min"
+  ];
+
+  const defaultCategoryTitles = {
+    writing: "Writing · 5h/wk protected",
+    reading: "Reading",
+    listening: "Listening",
+    speaking: "Speaking & Readiness",
+    jobs: "Weekly RMO / JMO Hunt & Credentials",
+    thesis: "Thesis & Clinical Research",
+    chinese: "Chinese Teaching",
+    health: "Health & Gym",
+    rel: "Relationships & Personal Time"
+  };
+
+  const defaultPillarLabels = {
+    oet: "Study · OET practice",
+    thesis: "Medicine · thesis",
+    chinese: "Teaching · Chinese",
+    jobs: "Australia · job hunting",
+    health: "Health · gym",
+    rel: "Relationships & personal"
+  };
+
+  function buildWeek(i) {
+    const isW1 = i === 0;
+    const isExamWeek = i === 9;
+    const weekId = weekIds[i];
+
+    const writing = isExamWeek
+      ? [{ name: "Warm-up letter", score: "", extra: true, items: [{ text: "Review familiar letter if time permits", done: false }] }]
+      : [
+          {
+            name: isW1 ? "Brett Collister" : "Letter 1",
+            score: isW1 ? "B" : "",
+            extra: false,
+            items: letterSteps.map(s => ({ text: s, done: isW1 }))
+          },
+          {
+            name: "Letter 2",
+            score: isW1 ? "?" : "",
+            extra: true,
+            items: letterSteps.map((s, k) => ({ text: s, done: isW1 && k === 0 }))
+          }
+        ];
+
+    const reading = [
+      {
+        name: "Practice",
+        extra: false,
+        items: [
+          { text: isExamWeek ? "Reading warm-up" : "Full Reading (strict 15m Part A limit)", done: false },
+          ...(i >= 4 && i < 9 ? [{ text: "Extra Part C passage + distractor & scope log", done: false }] : [])
+        ]
+      }
+    ];
+    if (readingVideos[i].length) {
+      reading.push({
+        name: "Reading tutorials",
+        extra: true,
+        isVideoChipGroup: true,
+        items: readingVideos[i].map((num, idx) => ({
+          text: "Video " + num,
+          done: isW1 && (idx === 0 || idx === 1)
+        }))
+      });
+    } else if (i === 8) {
+      reading.push({
+        name: "Reading tutorials",
+        extra: true,
+        items: [{ text: "Targeted replay of difficult Part C rule only", done: false }]
+      });
+    }
+
+    const listening = [
+      {
+        name: "Practice",
+        extra: false,
+        items: [
+          { text: isExamWeek ? "Listening warm-up" : "Full Listening (1.0× speed) + transcript audit", done: isW1 }
+        ]
+      }
+    ];
+    if (listeningVideos[i].length) {
+      listening.push({
+        name: "Listening tutorials",
+        extra: true,
+        isVideoChipGroup: true,
+        items: listeningVideos[i].map(num => ({ text: "Video " + num, done: false }))
+      });
+    }
+
+    const speakingItems = [{ text: "Full Speaking pair (2 cards + recording & feedback)", done: false }];
+    if (i >= 5 && i < 9) {
+      speakingItems.push({ text: "Second Speaking pair with feedback", done: false });
+    }
+    const speaking = [{ name: "Practice", extra: false, items: speakingItems }];
+    if ([0, 5, 7].includes(i)) {
+      speaking.push({
+        name: "Exam logistics & readiness",
+        extra: false,
+        items: [{ text: i === 0 ? "Check Feb 2027 OET dates, venue & seat availability" : "Verify four-skill readiness & booking status", done: false }]
+      });
+    }
+
+    const [papers, objectives] = researchSchedule[i];
+    const thesis = [];
+    if (papers.length) {
+      thesis.push({
+        name: "Papers · week ending " + weekShortDates[i],
+        extra: false,
+        items: papers.map(p => ({ text: p, done: false }))
+      });
+    }
+    thesis.push({
+      name: "Proposal objectives",
+      extra: false,
+      items: objectives.map((obj, idx) => ({ text: obj, done: isW1 && idx === 1 }))
+    });
+
+    const chinese = [
+      {
+        name: "Weekly lesson",
+        extra: false,
+        items: [
+          { text: "Prepare lesson plan, examples and exercise", done: false },
+          { text: isW1 ? "Record one usable replacement segment" : isExamWeek ? "Use prepared lesson" : "Record and edit one student-ready video", done: false }
+        ]
+      }
+    ];
+
+    const health = [
+      {
+        name: "Weekly sessions · target 2–3",
+        extra: false,
+        items: [
+          { text: "Session 1", done: isW1 },
+          { text: "Session 2", done: false },
+          { text: "Session 3 · stretch", done: false }
+        ]
+      }
+    ];
+
+    const rel = [
+      {
+        name: "Weekly connection",
+        extra: false,
+        items: [
+          { text: "Spend meaningful time with my girlfriend (Liza)", done: isW1 },
+          { text: "Call my parents in Iran", done: isW1 },
+          { text: "Play setar / guitar", done: false }
+        ]
+      }
+    ];
+
+    return {
+      texts: {
+        checklistHeading: "Checklist · " + weekShortDates[i] + (weekId.startsWith("2026") ? " 2026" : " 2027"),
+        phaseTag: weekId.startsWith("2026")
+          ? "December Tutorial Phase · 15h OET / 10h Research"
+          : "January–Feb Intensive Phase · 16h OET / 5h Research",
+        secOet: "OET Medicine",
+        secJobs: "Australia Medical Job Hunting",
+        secJobsTag: "45 min/wk cap · Tue 16:00",
+        ankiTitle: "Anki · daily new words (This Week)",
+        ankiNote: "20 min/day · 0 = reviews only. Saved independently for each week.",
+        notesTitle: "Notes and Evidence (This Week Only)",
+        notesNote: "Section scores, teacher grade, Speaking feedback, research decision, Australia job action, or video timestamps for this week."
+      },
+      pillarLabels: { ...defaultPillarLabels },
+      catTitles: { ...defaultCategoryTitles },
+      categories: {
+        writing,
+        reading,
+        listening,
+        speaking,
+        jobs: JSON.parse(JSON.stringify(ausJobsSchedule[i])),
+        thesis,
+        chinese,
+        health,
+        rel
+      },
+      anki: { mon: "", tue: "", wed: "", thu: isW1 ? "115" : "", fri: "", sat: "", sun: "" },
+      notes: ""
+    };
+  }
+
+  const defaultScores = [
+    { date: "2026-11-20", skill: "Listening", val: 32, note: "Practice set baseline" },
+    { date: "2026-11-26", skill: "Listening", val: 36, note: "Full practice (A: 21/24, B: 5/6, C: 10/12)" },
+    { date: "2026-11-27", skill: "Reading", val: 32, note: "Full practice (A: 16/20 in 17m, B: 5/6, C: 11/16)" }
+  ];
+
+  const defaultJobs = [
+    { role: "Flagged January Australian Medical Opportunity", state: "AUS", deadline: "2027-01-10", stage: "To Review", nextAction: "Check calendar on Jan 10; verify live deadline & OET requirement." },
+    { role: "NSW Health — JMO / RMO Campaign", state: "NSW", deadline: "2027-07-01", stage: "Researching", nextAction: "Monitor MapMyHealth campaign dates; prep 2 clinical referees." },
+    { role: "Victorian Health Services (PMCV / Direct HMO/RMO1)", state: "VIC", deadline: "2027-06-01", stage: "Researching", nextAction: "Highlight 12-mo internship + XJTU ED/IM clinical training." },
+    { role: "Queensland Health — RMO Campaign", state: "QLD", deadline: "2027-06-01", stage: "Researching", nextAction: "Track annual & mid-year RMO intake windows." },
+    { role: "WA Health — MedCareersWA RMO", state: "WA", deadline: "2027-06-01", stage: "Researching", nextAction: "Verify Standard Pathway / AMC Part 1 eligibility details." }
+  ];
+
+  const defaultGlobalTexts = {
+    bannerTitle: "Weekly Progress & Command Center",
+    bannerSubtitle: "Sepehr · OET Medicine, Master's Thesis, Chinese Teaching & Australia RMO/JMO Jobs",
+    scoresPanelTitle: "OET Full-Test Scores & Recording Graphs",
+    scoresTargetNote: "Target line = 34/42 (Grade B sitting threshold)",
+    jobsPipelineTitle: "Australia Medical Job Hunting Pipeline (RMO / JMO)",
+    jobsProfileBadge: "Profile: MBBS · AMC MCQ 290 · AHA BLS/ACLS · XJTU IM/ED Trainee",
+    jobsRuleNote: "Rule: Cap weekly search at 45 minutes (Tuesday 16:00). Always end with 1 concrete action (apply, follow up, or disqualify).",
+    roadmapTitle: "Critical Decision Gates & Weekly Video / Research Schedule"
+  };
+
+  let store = snap || JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+    globalTexts: { ...defaultGlobalTexts },
+    weeks: {},
+    scores: defaultScores,
+    jobs: defaultJobs
+  };
+  store.globalTexts = store.globalTexts || { ...defaultGlobalTexts };
+
+  function getWeekData(weekId) {
+    const idx = Math.max(0, weekIds.indexOf(weekId));
+    if (!store.weeks[weekId]) {
+      store.weeks[weekId] = buildWeek(idx);
+    } else {
+      const fallback = buildWeek(idx);
+      store.weeks[weekId].texts = { ...fallback.texts, ...(store.weeks[weekId].texts || {}) };
+      store.weeks[weekId].pillarLabels = { ...defaultPillarLabels, ...(store.weeks[weekId].pillarLabels || {}) };
+      store.weeks[weekId].catTitles = { ...defaultCategoryTitles, ...(store.weeks[weekId].catTitles || {}) };
+    }
+    return store.weeks[weekId];
+  }
+
+  function saveStore() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    const label = weekSelect.options[weekSelect.selectedIndex].text.split("(")[0].trim();
+    saveStatus.textContent = "Saved independently for " + label + " · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+  }
+
+  const pillarWeights = [
+    { id: "oet", cats: ["writing", "reading", "listening", "speaking"], weight: 43 },
+    { id: "thesis", cats: ["thesis"], weight: 19 },
+    { id: "chinese", cats: ["chinese"], weight: 18 },
+    { id: "jobs", cats: ["jobs"], weight: 5 },
+    { id: "health", cats: ["health"], weight: 8 },
+    { id: "rel", cats: ["rel"], weight: 7 }
+  ];
+
+  function updateProgress() {
+    const w = getWeekData(weekSelect.value);
+    let weightedEarned = 0;
+    let activeWeightSum = 0;
+
+    pillarWeights.forEach(p => {
+      let earned = 0;
+      let possible = 0;
+      p.cats.forEach(catKey => {
+        (w.categories[catKey] || []).forEach(sub => {
+          if (!sub.items || !sub.items.length) return;
+          const mult = sub.extra ? 0.5 : 1.0;
+          const doneCount = sub.items.filter(it => it.done).length;
+          possible += mult;
+          earned += mult * (doneCount / sub.items.length);
+        });
+      });
+      const pct = possible ? (earned / possible) * 100 : 0;
+      document.getElementById("bar-" + p.id).style.width = pct.toFixed(1) + "%";
+      document.getElementById("sub-" + p.id).textContent = possible
+        ? `${pct.toFixed(1)}% done · ${(100 - pct).toFixed(1)}% left`
+        : "No tasks planned";
+
+      if (possible > 0) {
+        activeWeightSum += p.weight;
+        weightedEarned += p.weight * (earned / possible);
+      }
+    });
+
+    const overall = activeWeightSum ? (weightedEarned / activeWeightSum) * 100 : 0;
+    document.getElementById("overallPct").textContent = `${overall.toFixed(1)}% weekly progress`;
+    document.getElementById("overallBar").style.width = overall.toFixed(1) + "%";
+  }
+
+  function renderCategory(catKey) {
+    const w = getWeekData(weekSelect.value);
+    const titleEl = document.getElementById("catTitle-" + catKey);
+    if (titleEl) {
+      titleEl.textContent = w.catTitles[catKey] || defaultCategoryTitles[catKey];
+      titleEl.setAttribute("contenteditable", editMode ? "true" : "false");
+    }
+
+    const container = document.getElementById("cat-" + catKey);
+    if (!container) return;
+    const subgroups = w.categories[catKey] || [];
+
+    container.innerHTML = subgroups.map((sub, sIdx) => {
+      const doneCount = sub.items.filter(it => it.done).length;
+      const totalCount = sub.items.length;
+      const allDone = totalCount > 0 && doneCount === totalCount;
+
+      const itemsHtml = sub.isVideoChipGroup && !editMode
+        ? `<div class="video-chip-grid">` + sub.items.map((it, iIdx) => `
+            <label class="video-chip ${it.done ? "checked" : ""}">
+              <input type="checkbox" ${it.done ? "checked" : ""} data-path="${catKey}:${sIdx}:${iIdx}" />
+              <span>${escapeHtml(it.text)}</span>
+            </label>`).join("") + `</div>`
+        : sub.items.map((it, iIdx) => `
+            <div class="task-item">
+              <div class="task-main">
+                <input type="checkbox" ${it.done ? "checked" : ""} data-path="${catKey}:${sIdx}:${iIdx}" />
+                <span class="task-text ${it.done ? "done" : ""}" contenteditable="${editMode}" data-edit-item="${catKey}:${sIdx}:${iIdx}">${escapeHtml(it.text)}</span>
+              </div>
+              <div class="edit-controls">
+                <button type="button" class="mini-btn" data-move-item="${catKey}:${sIdx}:${iIdx}:up" title="Move up">↑</button>
+                <button type="button" class="mini-btn" data-move-item="${catKey}:${sIdx}:${iIdx}:down" title="Move down">↓</button>
+                <button type="button" class="mini-btn danger" data-del-item="${catKey}:${sIdx}:${iIdx}" title="Delete">✕</button>
+              </div>
+            </div>`).join("");
+
+      const scoreRow = ("score" in sub)
+        ? `<div class="score-inline">Teacher score <input type="text" value="${escapeHtml(sub.score || "")}" placeholder="B or 350" data-letter-score="${catKey}:${sIdx}" /></div>`
+        : "";
+
+      return `
+        <div class="sub-group">
+          <div class="sub-header">
+            <div class="sub-header-left">
+              <span class="sub-title-text" contenteditable="${editMode}" data-edit-sub="${catKey}:${sIdx}">${escapeHtml(sub.name)}</span>
+              <span class="sub-badge ${allDone ? "done" : ""}">${doneCount}/${totalCount}${allDone ? " ✓" : ""}</span>
+              ${sub.extra ? `<span class="sub-badge extra">extra</span>` : ""}
+            </div>
+            <div class="edit-controls">
+              <button type="button" class="mini-btn" data-toggle-extra="${catKey}:${sIdx}">${sub.extra ? "Core" : "Extra"}</button>
+              <button type="button" class="mini-btn" data-move-sub="${catKey}:${sIdx}:up">↑</button>
+              <button type="button" class="mini-btn" data-move-sub="${catKey}:${sIdx}:down">↓</button>
+              <button type="button" class="mini-btn danger" data-del-sub="${catKey}:${sIdx}">✕</button>
+            </div>
+          </div>
+          ${scoreRow}
+          ${itemsHtml}
+          <div class="add-task-row">
+            <input type="text" placeholder="Add subtask..." data-new-item-input="${catKey}:${sIdx}" />
+            <button type="button" class="mini-btn" data-add-item-btn="${catKey}:${sIdx}">+ Add</button>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderEditableHeadings() {
+    const w = getWeekData(weekSelect.value);
+
+    // Global headings (banner, score panel, job pipeline, roadmap)
+    document.querySelectorAll("[data-global-text]").forEach(el => {
+      const key = el.dataset.globalText;
+      if (store.globalTexts[key] !== undefined) {
+        el.textContent = store.globalTexts[key];
+      }
+      el.setAttribute("contenteditable", editMode ? "true" : "false");
+    });
+
+    // Week-specific headings & section labels (completely isolated per week)
+    document.querySelectorAll("[data-week-text]").forEach(el => {
+      const key = el.dataset.weekText;
+      if (w.texts[key] !== undefined) {
+        el.textContent = w.texts[key];
+      }
+      el.setAttribute("contenteditable", editMode ? "true" : "false");
+    });
+
+    // Week-specific pillar labels
+    document.querySelectorAll("[data-week-pillar]").forEach(el => {
+      const pKey = el.dataset.weekPillar;
+      el.textContent = w.pillarLabels[pKey] || defaultPillarLabels[pKey];
+      el.setAttribute("contenteditable", editMode ? "true" : "false");
+    });
+  }
+
+  function renderWeek() {
+    const weekId = weekSelect.value;
+    const w = getWeekData(weekId);
+
+    renderEditableHeadings();
+    Object.keys(w.categories).forEach(renderCategory);
+
+    document.querySelectorAll("input[data-anki]").forEach(inp => {
+      inp.value = (w.anki && w.anki[inp.dataset.anki]) ?? "";
+    });
+    document.getElementById("notesBox").value = w.notes || "";
+
+    updateProgress();
+    updateAnki();
+  }
+
+  function updateAnki() {
+    const inputs = document.querySelectorAll("input[data-anki]");
+    let days = 0, sum = 0;
+    inputs.forEach(inp => {
+      if (inp.value !== "") {
+        days++;
+        sum += Number(inp.value) || 0;
+      }
+    });
+    document.getElementById("ankiSummary").textContent = `${days} days logged this week · ${sum} / 900 words introduced through this week.`;
+  }
+
+  function renderChartsAndScores() {
+    ["Reading", "Listening"].forEach(skill => {
+      const container = document.getElementById(skill.toLowerCase() + "Chart");
+      const items = store.scores.filter(s => s.skill === skill).sort((a, b) => a.date.localeCompare(b.date));
+      const latestEl = document.getElementById(skill.toLowerCase() + "Latest");
+      latestEl.textContent = items.length ? `Latest: ${items[items.length - 1].val}/42` : "No attempts yet";
+
+      const targetPct = (34 / 42) * 100;
+      let html = `<div class="target-line" style="bottom:${targetPct.toFixed(1)}%;"><span class="target-label">Target 34</span></div>`;
+      items.forEach(item => {
+        const hPct = Math.min(100, Math.max(8, (item.val / 42) * 100));
+        const color = item.val >= 34 ? "#1e6b43" : (skill === "Reading" ? "#244b9a" : "#0e7490");
+        const shortDate = item.date.slice(5);
+        html += `
+          <div class="bar-col" title="${item.date}: ${item.val}/42 — ${item.note}">
+            <div class="bar-val">${item.val}</div>
+            <div class="bar-rect" style="height:${hPct.toFixed(1)}%; background:${color};"></div>
+            <div class="bar-lbl">${shortDate}</div>
+          </div>`;
+      });
+      container.innerHTML = html;
+    });
+
+    const tbody = document.querySelector("#scoresTable tbody");
+    const sorted = [...store.scores].sort((a, b) => b.date.localeCompare(a.date));
+    tbody.innerHTML = sorted.map((s, idx) => `
+      <tr>
+        <td>${s.date}</td>
+        <td><strong>${s.skill}</strong></td>
+        <td><strong>${s.val}/42</strong> (${((s.val / 42) * 100).toFixed(0)}%)</td>
+        <td>${escapeHtml(s.note || "-")}</td>
+        <td><button type="button" class="del-btn" data-del-score="${idx}" title="Remove">✕</button></td>
+      </tr>`).join("");
+  }
+
+  function renderJobs() {
+    const tbody = document.querySelector("#jobsTable tbody");
+    const stages = ["To Review", "Researching", "Preparing Docs", "Applied", "Interview", "Closed / Unsuitable"];
+    tbody.innerHTML = store.jobs.map((j, idx) => `
+      <tr>
+        <td><strong>${escapeHtml(j.role)}</strong></td>
+        <td>${escapeHtml(j.state)}</td>
+        <td>${escapeHtml(j.deadline || "-")}</td>
+        <td>
+          <select data-job-stage="${idx}">
+            ${stages.map(st => `<option value="${st}" ${st === j.stage ? "selected" : ""}>${st}</option>`).join("")}
+          </select>
+        </td>
+        <td>${escapeHtml(j.nextAction || "-")}</td>
+        <td><button type="button" class="del-btn" data-del-job="${idx}" title="Remove">✕</button></td>
+      </tr>`).join("");
+  }
+
+  // Navigation Tabs
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  // Week Switch
+  weekSelect.addEventListener("change", () => {
+    renderWeek();
+    saveStore();
+  });
+
+  // Toggle Edit Mode
+  toggleEditBtn.addEventListener("click", () => {
+    editMode = !editMode;
+    document.body.classList.toggle("edit-mode", editMode);
+    toggleEditBtn.classList.toggle("edit-active", editMode);
+    toggleEditBtn.textContent = editMode ? "✎ Edit Mode: ON (Click any heading or text)" : "✎ Edit Mode: OFF";
+    renderWeek();
+  });
+
+  // Copy From Previous Week (copies headings, category names, subgroup names, and tasks without affecting other weeks)
+  document.getElementById("copyPrevWeekBtn").addEventListener("click", () => {
+    const idx = weekSelect.selectedIndex;
+    if (idx <= 0) {
+      alert("Select a week after 6 Dec 2026 to copy from the previous week.");
+      return;
+    }
+    const prevId = weekSelect.options[idx - 1].value;
+    const prevData = getWeekData(prevId);
+    const curId = weekSelect.value;
+    const curShort = weekShortDates[idx] + (curId.startsWith("2026") ? " 2026" : " 2027");
+
+    const clonedCats = JSON.parse(JSON.stringify(prevData.categories));
+    Object.values(clonedCats).forEach(subs => {
+      subs.forEach(s => {
+        if ("score" in s) s.score = "";
+        s.items.forEach(it => it.done = false);
+      });
+    });
+
+    store.weeks[curId] = {
+      texts: { ...prevData.texts, checklistHeading: "Checklist · " + curShort },
+      pillarLabels: { ...prevData.pillarLabels },
+      catTitles: { ...prevData.catTitles },
+      categories: clonedCats,
+      anki: { mon: "", tue: "", wed: "", thu: "", fri: "", sat: "", sun: "" },
+      notes: ""
+    };
+    saveStore();
+    renderWeek();
+  });
+
+  // Delegated Change Events
+  document.addEventListener("change", e => {
+    const w = getWeekData(weekSelect.value);
+    if (e.target.matches("input[data-path]")) {
+      const [cat, sIdx, iIdx] = e.target.dataset.path.split(":");
+      w.categories[cat][Number(sIdx)].items[Number(iIdx)].done = e.target.checked;
+      saveStore();
+      renderCategory(cat);
+      updateProgress();
+      return;
+    }
+    if (e.target.matches("input[data-letter-score]")) {
+      const [cat, sIdx] = e.target.dataset.letterScore.split(":");
+      w.categories[cat][Number(sIdx)].score = e.target.value;
+      saveStore();
+      return;
+    }
+    if (e.target.matches("input[data-anki]")) {
+      w.anki = w.anki || {};
+      w.anki[e.target.dataset.anki] = e.target.value;
+      saveStore();
+      updateAnki();
+      return;
+    }
+    if (e.target.matches("[data-job-stage]")) {
+      store.jobs[Number(e.target.dataset.jobStage)].stage = e.target.value;
+      saveStore();
+    }
+  });
+
+  // Delegated Input Events (Inline Rename for Headings, Categories, Subgroups, Tasks & Notes)
+  document.addEventListener("input", e => {
+    const w = getWeekData(weekSelect.value);
+    if (e.target.id === "notesBox") {
+      w.notes = e.target.value;
+      saveStore();
+    } else if (e.target.matches("input[data-anki]")) {
+      w.anki = w.anki || {};
+      w.anki[e.target.dataset.anki] = e.target.value;
+      saveStore();
+      updateAnki();
+    } else if (editMode && e.target.matches("[data-global-text]")) {
+      store.globalTexts[e.target.dataset.globalText] = e.target.textContent.trim();
+      saveStore();
+    } else if (editMode && e.target.matches("[data-week-text]")) {
+      w.texts[e.target.dataset.weekText] = e.target.textContent.trim();
+      saveStore();
+    } else if (editMode && e.target.matches("[data-week-pillar]")) {
+      w.pillarLabels[e.target.dataset.weekPillar] = e.target.textContent.trim();
+      saveStore();
+    } else if (editMode && e.target.matches("[data-week-cat-title]")) {
+      w.catTitles[e.target.dataset.weekCatTitle] = e.target.textContent.trim();
+      saveStore();
+    } else if (editMode && e.target.matches("[data-edit-item]")) {
+      const [cat, sIdx, iIdx] = e.target.dataset.editItem.split(":");
+      w.categories[cat][Number(sIdx)].items[Number(iIdx)].text = e.target.textContent.trim();
+      saveStore();
+    } else if (editMode && e.target.matches("[data-edit-sub]")) {
+      const [cat, sIdx] = e.target.dataset.editSub.split(":");
+      w.categories[cat][Number(sIdx)].name = e.target.textContent.trim();
+      saveStore();
+    }
+  });
+
+  // Delegated Click Events (Toggle, Move, Add, Delete)
+  document.addEventListener("click", e => {
+    const w = getWeekData(weekSelect.value);
+
+    if (e.target.classList.contains("task-text") && !editMode) {
+      const [cat, sIdx, iIdx] = e.target.dataset.editItem.split(":");
+      const item = w.categories[cat][Number(sIdx)].items[Number(iIdx)];
+      item.done = !item.done;
+      saveStore();
+      renderCategory(cat);
+      updateProgress();
+      return;
+    }
+
+    if (e.target.matches("[data-move-item]")) {
+      const [cat, sIdxStr, iIdxStr, dir] = e.target.dataset.moveItem.split(":");
+      const arr = w.categories[cat][Number(sIdxStr)].items;
+      const idx = Number(iIdxStr);
+      const swap = dir === "up" ? idx - 1 : idx + 1;
+      if (swap >= 0 && swap < arr.length) {
+        [arr[idx], arr[swap]] = [arr[swap], arr[idx]];
+        saveStore();
+        renderCategory(cat);
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-del-item]")) {
+      const [cat, sIdxStr, iIdxStr] = e.target.dataset.delItem.split(":");
+      w.categories[cat][Number(sIdxStr)].items.splice(Number(iIdxStr), 1);
+      saveStore();
+      renderCategory(cat);
+      updateProgress();
+      return;
+    }
+
+    if (e.target.matches("[data-add-item-btn]")) {
+      const path = e.target.dataset.addItemBtn;
+      const inp = document.querySelector(`input[data-new-item-input="${path}"]`);
+      const text = inp.value.trim();
+      if (!text) return;
+      const [cat, sIdxStr] = path.split(":");
+      w.categories[cat][Number(sIdxStr)].items.push({ text, done: false });
+      inp.value = "";
+      saveStore();
+      renderCategory(cat);
+      updateProgress();
+      return;
+    }
+
+    if (e.target.matches("[data-toggle-extra]")) {
+      const [cat, sIdxStr] = e.target.dataset.toggleExtra.split(":");
+      const sub = w.categories[cat][Number(sIdxStr)];
+      sub.extra = !sub.extra;
+      saveStore();
+      renderCategory(cat);
+      updateProgress();
+      return;
+    }
+
+    if (e.target.matches("[data-move-sub]")) {
+      const [cat, sIdxStr, dir] = e.target.dataset.moveSub.split(":");
+      const arr = w.categories[cat];
+      const idx = Number(sIdxStr);
+      const swap = dir === "up" ? idx - 1 : idx + 1;
+      if (swap >= 0 && swap < arr.length) {
+        [arr[idx], arr[swap]] = [arr[swap], arr[idx]];
+        saveStore();
+        renderCategory(cat);
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-del-sub]")) {
+      const [cat, sIdxStr] = e.target.dataset.delSub.split(":");
+      if (confirm("Delete this subgroup and its items?")) {
+        w.categories[cat].splice(Number(sIdxStr), 1);
+        saveStore();
+        renderCategory(cat);
+        updateProgress();
+      }
+      return;
+    }
+
+    if (e.target.matches("[data-add-subgroup]")) {
+      const cat = e.target.dataset.addSubgroup;
+      const name = prompt("New subgroup name:");
+      if (!name || !name.trim()) return;
+      w.categories[cat].push({ name: name.trim(), extra: false, items: [] });
+      saveStore();
+      renderCategory(cat);
+      return;
+    }
+
+    if (e.target.matches("[data-add-letter]")) {
+      const name = prompt("New letter name (e.g., Letter 3):", "Letter 3");
+      if (!name || !name.trim()) return;
+      w.categories.writing.push({
+        name: name.trim(),
+        score: "",
+        extra: true,
+        items: letterSteps.map(s => ({ text: s, done: false }))
+      });
+      saveStore();
+      renderCategory("writing");
+      updateProgress();
+      return;
+    }
+
+    if (e.target.matches("[data-del-score]")) {
+      const sorted = [...store.scores].sort((a, b) => b.date.localeCompare(a.date));
+      const target = sorted[Number(e.target.dataset.delScore)];
+      store.scores = store.scores.filter(s => s !== target);
+      saveStore();
+      renderChartsAndScores();
+    }
+
+    if (e.target.matches("[data-del-job]")) {
+      store.jobs.splice(Number(e.target.dataset.delJob), 1);
+      saveStore();
+      renderJobs();
+    }
+  });
+
+  document.getElementById("addScoreBtn").addEventListener("click", () => {
+    const date = document.getElementById("scoreDate").value || "2026-12-04";
+    const skill = document.getElementById("scoreSkill").value;
+    const val = Number(document.getElementById("scoreVal").value);
+    const note = document.getElementById("scoreNote").value.trim();
+    if (!val && val !== 0) return;
+    store.scores.push({ date, skill, val, note });
+    document.getElementById("scoreVal").value = "";
+    document.getElementById("scoreNote").value = "";
+    saveStore();
+    renderChartsAndScores();
+  });
+
+  document.getElementById("addJobBtn").addEventListener("click", () => {
+    const role = document.getElementById("jobRole").value.trim();
+    if (!role) return;
+    store.jobs.unshift({
+      role,
+      state: document.getElementById("jobState").value.trim() || "AUS",
+      deadline: document.getElementById("jobDeadline").value,
+      stage: document.getElementById("jobStage").value,
+      nextAction: document.getElementById("jobNextAction").value.trim()
+    });
+    document.getElementById("jobRole").value = "";
+    document.getElementById("jobState").value = "";
+    document.getElementById("jobNextAction").value = "";
+    saveStore();
+    renderJobs();
+  });
+
+  document.getElementById("resetWeekBtn").addEventListener("click", () => {
+    const w = getWeekData(weekSelect.value);
+    Object.values(w.categories).forEach(subs => subs.forEach(s => s.items.forEach(it => it.done = false)));
+    saveStore();
+    renderWeek();
+  });
+
+  document.getElementById("downloadBtn").addEventListener("click", () => {
+    saveStore();
+    const doc = document.documentElement.cloneNode(true);
+    doc.body.classList.remove("edit-mode");
+    doc.querySelectorAll("[contenteditable]").forEach(el => el.setAttribute("contenteditable", "false"));
+    doc.querySelector("#snapshot").textContent = JSON.stringify({ ...store, id: Date.now() }).replace(/</g, "\\u003c");
+    const blob = new Blob(["<!DOCTYPE html>\n" + doc.outerHTML], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Sepehr_Weekly_Command_Center.html";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  getWeekData("2026-12-06");
+  renderWeek();
+  renderChartsAndScores();
+  renderJobs();
+})();
+</script>
+</body>
+</html>
